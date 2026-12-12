@@ -20,8 +20,12 @@ export default defineConfig(({ mode }) => {
     server: host,
     preview: host,
     build: {
-      rollupOptions: {
-        output: { manualChunks: id => url && key && id.includes('node_modules/@supabase/') ? 'supabase' : undefined },
+      rolldownOptions: {
+        output: {
+          codeSplitting: url && key
+            ? { groups: [{ name: 'supabase', test: /node_modules[\\/]@supabase[\\/]/ }] }
+            : true,
+        },
       },
     },
   }
