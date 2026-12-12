@@ -8,7 +8,7 @@ Mobile-first appointment booking for salons, clinics and tutors in Nagpur. React
 
 ## 1. Install and check the app
 
-Use Node.js 22.12+ and npm. Run the commands in this guide from the repository root.
+Use Node.js 22 (at least 22.12.0) and npm. If you use nvm, run `nvm install` and `nvm use` in the repository root. Both nvm and CI read [`.nvmrc`](.nvmrc). Run the commands below from the same directory.
 
 ```sh
 npm ci
@@ -91,7 +91,7 @@ Use the exact `RAZORPAY_WEBHOOK_SECRET` from step 3. Enable `subscription.charge
 ## 5. Deploy the frontend
 
 1. Choose an HTTPS static host and point it at this repository, or build locally and upload **only `dist/`**. Serve the app at the root of its domain. Hash routes do not require a rewrite rule.
-2. Set **only** the two `VITE_SUPABASE_…` values from step 3 in the host's **build environment**. Select Node 22.12 or newer, install with `npm ci`, build with `npm run build`, and publish `dist/`. Vite embeds public settings at build time, so rebuild after changing them. `npm run preview` can check a local production build.
+2. Set **only** the two `VITE_SUPABASE_…` values from step 3 in the host's **build environment**. Select Node **22.x** (at least 22.12.0) to match `.nvmrc` and CI, install with `npm ci`, build with `npm run build`, and publish `dist/`. Vite embeds public settings at build time, so rebuild after changing them. `npm run preview` can check a local production build.
 3. Set the Supabase Auth Site URL to the deployed HTTPS URL and add its exact root URL to the redirect allowlist. Remove unneeded preview redirects. If your host sets a content security policy, allow the project API and Razorpay Checkout's script, frames and network requests.
 4. Open the deployed site and run the checks below. This deploys a real multi-user app with **test payments**, not live billing or merchant payouts.
 
@@ -118,3 +118,19 @@ Use test emails you control, fictitious booking details and separate browser pro
 - `npm test` runs the SQL migrations in PGlite with stub Auth identities, checks RLS, scheduling and billing, and tests the Edge Function handlers with mock provider responses. It does not contact a hosted project or charge a card. `npm run build` type-checks and builds the UI. With Deno installed, run `deno check supabase/functions/payments/index.ts supabase/functions/razorpay-webhook/index.ts`.
 - **Connect your Supabase project** means the browser settings are missing or invalid. **Unable to load Slotly** usually means the project URL/key, Data API or migrations need attention. A failed connection never falls back to sample data.
 - **Email not received:** check Auth logs, redirect URLs, SMTP delivery and email rate limits. **Payment still pending:** check the Razorpay test payment's capture status, subscription cycle, webhook delivery and Supabase function logs before retrying. Never grant Pro based on a browser callback or edit the payment ledger manually.
+
+## Maintenance
+
+[CI](.github/workflows/ci.yml) runs on every push and pull request. To reproduce the checks locally:
+
+```sh
+npm ci
+npx tsc --noEmit
+npm test
+npm run build
+npm audit --audit-level=high
+```
+
+[Dependabot](.github/dependabot.yml) checks npm and GitHub Actions weekly once the configuration is on the default branch. Version updates have a seven-day cooldown. Keep Vite and its React plugin together; upgrade other dependencies one major at a time. After each upgrade, check customer booking and owner management on mobile and desktop.
+
+**Node 24 migration target: March 2027**, before Node 22 reaches end of life in April 2027. Keep `@types/node` on 22 until then. In the migration, update `.nvmrc`, `engines.node`, the hosting runtime and `@types/node` to 24 together, regenerate the lockfile, then repeat the checks above and the deployment smoke tests.
