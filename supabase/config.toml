@@ -1,0 +1,13 @@
+project_id = "slotly"
+
+[db.seed]
+enabled = false
+
+# The handler validates Supabase access tokens against Auth (/auth/v1/user).
+# This works with asymmetric signing keys as well as legacy JWTs.
+[functions.payments]
+verify_jwt = false
+
+# Razorpay sends a signature over the raw payload, not a Supabase JWT.
+[functions.razorpay-webhook]
+verify_jwt = false
