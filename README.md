@@ -134,3 +134,19 @@ npm audit --audit-level=high
 [Dependabot](.github/dependabot.yml) checks npm and GitHub Actions weekly once the configuration is on the default branch. Version updates have a seven-day cooldown. Keep Vite and its React plugin together; upgrade other dependencies one major at a time. After each upgrade, check customer booking and owner management on mobile and desktop.
 
 **Node 24 migration target: March 2027**, before Node 22 reaches end of life in April 2027. Keep `@types/node` on 22 until then. In the migration, update `.nvmrc`, `engines.node`, the hosting runtime and `@types/node` to 24 together, regenerate the lockfile, then repeat the checks above and the deployment smoke tests.
+
+---
+
+## Architecture & Repository Map
+
+```mermaid
+flowchart TD
+    root["time-slot-booking-"]
+    root --> n0["src/ (26 files): Core source"]
+    root --> n1["public/ (11 files): Project file"]
+    root --> n2["supabase/ (11 files): Supabase schema"]
+    root --> n3["tests/ (3 files): Automated tests"]
+    root --> n4[".github/ (2 files): GitHub Actions workflows"]
+    root --> n5["samples/ (1 files): Project file"]
+    root --> ci[".github Workflows (CI)"]
+```
